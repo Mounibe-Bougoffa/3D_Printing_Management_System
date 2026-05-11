@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - 3D Printing Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <h1>Create Account</h1>
+        <p class="subtitle">Register to start calculating print costs</p>
+
+        <div class="error-msg" id="errorMsg"></div>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="At least 6 characters" required>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Repeat password" required>
+            </div>
+            <button type="submit" class="btn" id="submitBtn">Create Account</button>
+        </form>
+
+        <p class="auth-link">Already have an account? <a href="login.html">Sign In</a></p>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script>
+        redirectIfAuth();
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideMsg('errorMsg');
+
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            if (password !== confirm) {
+                return showError('errorMsg', 'Passwords do not match');
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Creating account...';
+
+            try {
+                const data = await apiCall('/auth/register.php', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        full_name: document.getElementById('fullName').value,
+                        email: document.getElementById('email').value,
+                        password: password
+                    })
+                });
+
+                setAuth(data.token, data.user);
+                showToast('Account created!');
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 500);
+            } catch (err) {
+                showError('errorMsg', err.message);
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+            }
+        });
+    </script>
+</body>
+</html>

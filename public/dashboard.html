@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - 3D Printing Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>3D Print Manager</h2>
+            <nav>
+                <button class="tab-btn active" data-tab="calculator">
+                    🖩 Calculator
+                </button>
+                <button class="tab-btn" data-tab="history">
+                    📋 History
+                </button>
+                <button class="tab-btn" data-tab="filaments">
+                    🧵 Filaments
+                </button>
+                <button class="tab-btn" data-tab="account">
+                    👤 Account
+                </button>
+            </nav>
+            <button class="logout" id="logoutBtn">🚪 Logout</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- CALCULATOR TAB -->
+            <section class="tab-content active" id="tab-calculator">
+                <h1>Cost Calculator</h1>
+                <div class="card">
+                    <div class="calc-row">
+                        <div class="form-group">
+                            <label>Filament</label>
+                            <select id="calcFilament"><option value="">Loading...</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Filament Weight (grams)</label>
+                            <input type="number" id="calcWeight" min="0.1" step="0.1" placeholder="e.g. 50">
+                        </div>
+                        <div class="form-group">
+                            <label>Print Time (hours)</label>
+                            <input type="number" id="calcTime" min="0" step="0.5" placeholder="e.g. 2.5">
+                        </div>
+                    </div>
+                    <button class="btn" id="calcBtn">Calculate</button>
+
+                    <div class="calc-result" id="calcResult">
+                        <div class="price" id="resultPrice">$0.00</div>
+                        <div class="breakdown" id="resultBreakdown"></div>
+                        <button class="btn-save" id="saveFavoriteBtn">&#10003; Save to Favorites</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HISTORY TAB -->
+            <section class="tab-content" id="tab-history">
+                <h1>Calculation History</h1>
+                <div class="card" id="historyList">
+                    <div class="loading">Loading...</div>
+                </div>
+            </section>
+
+            <!-- FILAMENTS TAB -->
+            <section class="tab-content" id="tab-filaments">
+                <h1>Available Filaments</h1>
+                <div class="fil-grid" id="filamentsGrid">
+                    <div class="loading">Loading...</div>
+                </div>
+            </section>
+
+            <!-- ACCOUNT TAB -->
+            <section class="tab-content" id="tab-account">
+                <h1>Account Information</h1>
+                <div class="card account-info" id="accountInfo">
+                    <div class="loading">Loading...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
