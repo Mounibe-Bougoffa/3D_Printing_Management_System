@@ -28,7 +28,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
         const data = await apiCall('/admin/stats.php');
         document.getElementById('statUsers').textContent = data.users_count;
         document.getElementById('statCalcs').textContent = data.calculations_count;
-        document.getElementById('statRevenue').textContent = '$' + data.revenue.toFixed(2);
+        document.getElementById('statRevenue').textContent = data.revenue.toFixed(2) + ' DT';
         document.getElementById('statStock').textContent = data.remaining_stock.toFixed(1) + ' kg';
         document.getElementById('statTopFil').textContent = data.most_used_filament;
     } catch {
@@ -67,9 +67,9 @@ async function loadFilaments() {
         filTable.innerHTML = data.filaments.map(f => `
             <tr>
                 <td>${f.type}</td>
-                <td><span class="color-dot" style="background:${f.color.toLowerCase()}"></span>${f.color}</td>
+                <td><span class="color-dot" style="background:${f.color}"></span>${f.color}</td>
                 <td>${parseFloat(f.stock_kg).toFixed(2)} kg</td>
-                <td>$${parseFloat(f.price_per_kg).toFixed(2)}</td>
+                <td>${parseFloat(f.price_per_kg).toFixed(2)} DT</td>
                 <td>
                     <button class="btn-sm green" onclick="editFil(${f.id}, '${f.type.replace(/'/g, "\\'")}', '${f.color.replace(/'/g, "\\'")}', ${f.stock_kg}, ${f.price_per_kg})">Edit</button>
                     <button class="btn-sm red" onclick="deleteFil(${f.id})">Delete</button>
@@ -123,6 +123,85 @@ document.getElementById('editForm').addEventListener('submit', async (e) => {
 });
 
 loadFilaments();
+
+// ============== SETTINGS TAB ==============
+const DEFAULTS = {
+    machine_price: 2150,
+    machine_lifespan_years: 4,
+    hours_per_year: 2000,
+    power_kw: 0.6,
+    electricity_price_per_kwh: 0.472,
+    overhead_pct: 20,
+    margin_pct: 50
+};
+
+const SETTING_IDS = Object.keys(DEFAULTS);
+
+function getSettingsValues() {
+    const vals = {};
+    SETTING_IDS.forEach(id => {
+        const el = document.getElementById('s_' + id);
+        vals[id] = el ? parseFloat(el.value) || 0 : 0;
+    });
+    return vals;
+}
+
+function updatePreview() {
+    const s = getSettingsValues();
+    const machineRate = s.machine_price / (s.machine_lifespan_years * s.hours_per_year || 1);
+    const electricity = s.power_kw * s.electricity_price_per_kwh;
+    const baseHourly = machineRate + electricity;
+    const withOverhead = baseHourly * (1 + s.overhead_pct / 100);
+    const final = withOverhead * (1 + s.margin_pct / 100);
+
+    document.getElementById('previewMachineRate').textContent = machineRate.toFixed(3) + ' DT';
+    document.getElementById('previewElectricity').textContent = electricity.toFixed(3) + ' DT';
+    document.getElementById('previewBaseHourly').textContent = baseHourly.toFixed(3) + ' DT';
+    document.getElementById('previewOverhead').textContent = withOverhead.toFixed(3) + ' DT';
+    document.getElementById('previewFinal').textContent = final.toFixed(3) + ' DT';
+}
+
+(async function loadSettings() {
+    try {
+        const data = await apiCall('/admin/settings.php');
+        const s = data.settings;
+        SETTING_IDS.forEach(id => {
+            const el = document.getElementById('s_' + id);
+            if (el) el.value = s[id] ?? DEFAULTS[id];
+        });
+        updatePreview();
+    } catch {
+        showToast('Failed to load settings', 'error');
+    }
+})();
+
+SETTING_IDS.forEach(id => {
+    const el = document.getElementById('s_' + id);
+    if (el) el.addEventListener('input', updatePreview);
+});
+
+document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('saveSettingsBtn');
+    const origText = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Saving...';
+    try {
+        await apiCall('/admin/settings.php', {
+            method: 'PUT',
+            body: JSON.stringify(getSettingsValues())
+        });
+        showToast('Settings saved');
+    } catch (err) { showToast(err.message, 'error'); }
+    btn.disabled = false; btn.textContent = origText;
+});
+
+document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+    SETTING_IDS.forEach(id => {
+        const el = document.getElementById('s_' + id);
+        if (el) el.value = DEFAULTS[id];
+    });
+    updatePreview();
+    showToast('Defaults loaded (not saved yet)');
+});
 
 // ============== USERS TAB ==============
 (async function loadUsers() {

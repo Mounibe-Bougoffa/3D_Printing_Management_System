@@ -10,14 +10,30 @@
 </head>
 <body>
     <div class="dashboard">
-        <aside class="sidebar">
-            <h2>Admin Panel</h2>
-            <nav>
-                <button class="tab-btn active" data-tab="dashboard">&#128202; Dashboard</button>
-                <button class="tab-btn" data-tab="filaments">&#128295; Filaments</button>
-                <button class="tab-btn" data-tab="users">&#128101; Users</button>
-            </nav>
-            <button class="logout" id="logoutBtn">&#128682; Logout</button>
+            <aside class="sidebar">
+                <h2>Admin Panel</h2>
+                <nav>
+                    <button class="tab-btn active" data-tab="dashboard">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                        Dashboard
+                    </button>
+                    <button class="tab-btn" data-tab="filaments">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M19 12l-7 7-7-7"/></svg>
+                        Filaments
+                    </button>
+                    <button class="tab-btn" data-tab="settings">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        Settings
+                    </button>
+                    <button class="tab-btn" data-tab="users">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Users
+                    </button>
+                </nav>
+                <button class="logout" id="logoutBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Logout
+                </button>
         </aside>
 
         <main class="main">
@@ -25,25 +41,35 @@
             <section class="tab-content active" id="tab-dashboard">
                 <h1>Dashboard</h1>
                 <div class="stat-grid">
-                    <div class="stat-card">
+                    <div class="stat-card blue">
+                        <div class="icon">&#128101;</div>
                         <div class="number" id="statUsers">-</div>
                         <div class="label">Users</div>
+                        <div class="bar"></div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card green">
+                        <div class="icon">&#128202;</div>
                         <div class="number" id="statCalcs">-</div>
                         <div class="label">Calculations</div>
+                        <div class="bar"></div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card orange">
+                        <div class="icon">&#128176;</div>
                         <div class="number" id="statRevenue">-</div>
                         <div class="label">Revenue</div>
+                        <div class="bar"></div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card purple">
+                        <div class="icon">&#128230;</div>
                         <div class="number" id="statStock">-</div>
                         <div class="label">Stock</div>
+                        <div class="bar"></div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card teal">
+                        <div class="icon">&#128290;</div>
                         <div class="number" id="statTopFil" style="font-size:18px">-</div>
                         <div class="label">Most Used</div>
+                        <div class="bar"></div>
                     </div>
                 </div>
             </section>
@@ -59,14 +85,14 @@
                     </div>
                     <div class="form-group">
                         <label>Color</label>
-                        <input type="text" id="filColor" placeholder="e.g. White" required>
+                        <input type="color" id="filColor" value="#ffffff" required>
                     </div>
                     <div class="form-group">
                         <label>Stock (kg)</label>
                         <input type="number" id="filStock" step="0.1" value="0" required>
                     </div>
                     <div class="form-group">
-                        <label>Price/kg ($)</label>
+                        <label>Price/kg (DT)</label>
                         <input type="number" id="filPrice" step="0.01" required>
                     </div>
                     <button type="submit" class="btn-sm">Add</button>
@@ -81,6 +107,107 @@
                             <tr><td colspan="5" class="loading">Loading...</td></tr>
                         </tbody>
                     </table>
+                </div>
+            </section>
+
+            <!-- SETTINGS TAB -->
+            <section class="tab-content" id="tab-settings">
+                <h1>Calculator Settings</h1>
+                <div class="settings-intro">
+                    <p>Configure the parameters used in the 3D printing cost calculation. Updates apply immediately upon saving.</p>
+                </div>
+                <div class="settings-grid" id="settingsForm">
+                    <div class="settings-card">
+                        <div class="settings-card-header card-purple">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="13" y2="14"/></svg>
+                            Machine
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="form-group">
+                                <label>Machine Price (DT)</label>
+                                <input type="number" id="s_machine_price" step="1" required>
+                                <span class="hint">Printer purchase price</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Lifespan (years)</label>
+                                <input type="number" id="s_machine_lifespan_years" step="0.5" required>
+                                <span class="hint">Expected years of use</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Hours / Year</label>
+                                <input type="number" id="s_hours_per_year" step="100" required>
+                                <span class="hint">Annual operating hours</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-card">
+                        <div class="settings-card-header card-blue">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            Electricity
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="form-group">
+                                <label>Power (kW)</label>
+                                <input type="number" id="s_power_kw" step="0.1" required>
+                                <span class="hint">Printer power consumption</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Electricity Price (DT/kWh)</label>
+                                <input type="number" id="s_electricity_price_per_kwh" step="0.001" required>
+                                <span class="hint">Cost per kilowatt-hour</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-card">
+                        <div class="settings-card-header card-green">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                            Markup
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="form-group">
+                                <label>Overhead (%)</label>
+                                <input type="number" id="s_overhead_pct" step="1" required>
+                                <span class="hint">General overhead percentage</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Profit Margin (%)</label>
+                                <input type="number" id="s_margin_pct" step="1" required>
+                                <span class="hint">Desired profit margin</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-card preview-card">
+                        <div class="settings-card-header card-orange">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            Cost Preview
+                        </div>
+                        <div class="settings-card-body">
+                            <div class="preview-row">
+                                <span>Machine Hourly Rate</span>
+                                <span id="previewMachineRate">-</span>
+                            </div>
+                            <div class="preview-row">
+                                <span>Electricity / Hour</span>
+                                <span id="previewElectricity">-</span>
+                            </div>
+                            <div class="preview-row">
+                                <span>Base Cost / Hour</span>
+                                <span id="previewBaseHourly">-</span>
+                            </div>
+                            <div class="preview-row">
+                                <span>With Overhead</span>
+                                <span id="previewOverhead">-</span>
+                            </div>
+                            <div class="preview-row preview-total">
+                                <span>Final Hourly Rate</span>
+                                <span id="previewFinal">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-footer">
+                    <button type="submit" class="btn-primary" id="saveSettingsBtn">Save Settings</button>
+                    <button type="button" class="btn-secondary" id="resetSettingsBtn">Reset to Defaults</button>
                 </div>
             </section>
 
@@ -113,14 +240,14 @@
                 </div>
                 <div class="form-group">
                     <label>Color</label>
-                    <input type="text" id="editColor" required>
+                    <input type="color" id="editColor" value="#ffffff" required>
                 </div>
                 <div class="form-group">
                     <label>Stock (kg)</label>
                     <input type="number" id="editStock" step="0.1" required>
                 </div>
                 <div class="form-group">
-                    <label>Price/kg ($)</label>
+                    <label>Price/kg (DT)</label>
                     <input type="number" id="editPrice" step="0.01" required>
                 </div>
                 <div style="display:flex;gap:8px;margin-top:16px;">

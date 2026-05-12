@@ -46,9 +46,9 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
             <div class="fil-card">
                 ${f.stock_kg <= 0 ? '<span class="oos">Out of Stock</span>' : ''}
                 <h3>${f.type}</h3>
-                <p><span class="color-badge" style="background:${f.color.toLowerCase()}"></span> ${f.color}</p>
+                <p><span class="color-badge" style="background:${f.color}"></span> ${f.color}</p>
                 <p>Stock: ${f.stock_kg} kg</p>
-                <p><strong>$${parseFloat(f.price_per_kg).toFixed(2)}</strong> / kg</p>
+                <p><strong>${parseFloat(f.price_per_kg).toFixed(2)} DT</strong> / kg</p>
             </div>
         `).join('');
     } catch {
@@ -65,7 +65,7 @@ let lastResult = null;
         const sel = document.getElementById('calcFilament');
         sel.innerHTML = '<option value="">Select filament</option>'
             + data.filaments.map(f =>
-                `<option value="${f.id}">${f.type} - ${f.color} ($${parseFloat(f.price_per_kg).toFixed(2)}/kg)</option>`
+                `<option value="${f.id}">${f.type} - ${f.color} (${parseFloat(f.price_per_kg).toFixed(2)} DT/kg)</option>`
             ).join('');
         if (data.filaments.length === 0) sel.innerHTML = '<option value="">No filaments available</option>';
     } catch {
@@ -77,6 +77,7 @@ document.getElementById('calcBtn').addEventListener('click', async () => {
     const filamentId = document.getElementById('calcFilament').value;
     const weight = parseFloat(document.getElementById('calcWeight').value);
     const time = parseFloat(document.getElementById('calcTime').value) || 0;
+    const quantity = parseInt(document.getElementById('calcQuantity').value) || 1;
 
     if (!filamentId) return showToast('Select a filament', 'error');
     if (!weight || weight <= 0) return showToast('Enter a valid weight', 'error');
@@ -89,12 +90,28 @@ document.getElementById('calcBtn').addEventListener('click', async () => {
     try {
         const data = await apiCall('/calculator/calculate.php', {
             method: 'POST',
-            body: JSON.stringify({ filament_id: filamentId, weight, time, save: false })
+            body: JSON.stringify({ filament_id: filamentId, weight, time, quantity, save: false })
         });
         lastResult = data;
-        document.getElementById('resultPrice').textContent = `$${data.total_price.toFixed(2)}`;
+        document.getElementById('resultPrice').textContent = `${data.final_price.toFixed(3)} DT`;
         document.getElementById('resultBreakdown').innerHTML = `
-            Material: $${data.material_cost.toFixed(2)} &nbsp;|&nbsp; Print time: $${data.print_cost.toFixed(2)}
+            <div class="step">
+                <div class="step-title">Étape 1: Coûts de Base</div>
+                <div class="step-row"><span>Coût de Matériau (${data.weight_g}g ÷ 1000 × ${data.filament_price_per_kg.toFixed(2)} DT/kg)</span><span>${data.material_cost.toFixed(3)} DT</span></div>
+                <div class="step-row"><span>Coût de Machine (${data.machine_hourly_rate.toFixed(3)} DT/h × ${data.time_hrs}h)</span><span>${data.machine_cost.toFixed(3)} DT</span></div>
+                <div class="step-row"><span>Coût d'Électricité</span><span>${data.electricity_cost.toFixed(3)} DT</span></div>
+                <div class="step-total"><span>Base Total</span><span>${data.base_total.toFixed(3)} DT</span></div>
+            </div>
+            <div class="step">
+                <div class="step-title">Étape 2: Frais Généraux (${data.overhead_pct}%)</div>
+                <div class="step-row"><span>Base × (1 + ${data.overhead_pct}%)</span><span>${data.total_with_overhead.toFixed(3)} DT</span></div>
+            </div>
+            <div class="step">
+                <div class="step-title">Étape 3: Prix de Vente</div>
+                <div class="step-row"><span>Coût par Pièce (${data.total_with_overhead.toFixed(3)} ÷ ${data.quantity})</span><span>${data.cost_per_piece.toFixed(3)} DT</span></div>
+                <div class="step-row"><span>Marge Bénéficiaire (${data.margin_pct}%)</span><span>× ${(1 + data.margin_pct / 100).toFixed(2)}</span></div>
+                <div class="step-total final"><span>Prix Final / Pièce</span><span>${data.final_price.toFixed(3)} DT</span></div>
+            </div>
         `;
         document.getElementById('calcResult').classList.add('show');
         document.getElementById('saveFavoriteBtn').style.display = 'inline-block';
@@ -117,6 +134,7 @@ document.getElementById('saveFavoriteBtn').addEventListener('click', async () =>
                 filament_id: lastResult.filament_id || document.getElementById('calcFilament').value,
                 weight: lastResult.weight_g,
                 time: lastResult.time_hrs,
+                quantity: lastResult.quantity || 1,
                 save: true
             })
         });
@@ -142,9 +160,9 @@ document.getElementById('saveFavoriteBtn').addEventListener('click', async () =>
                 <div class="history-item">
                     <div class="info">
                         <strong>${c.filament_type} - ${c.filament_color}</strong>
-                        <small>${inputs.weight_g}g, ${inputs.time_hrs}h &middot; ${new Date(c.created_at).toLocaleDateString()}</small>
+                        <small>${inputs.weight_g}g, ${inputs.time_hrs}h, qty: ${inputs.quantity || 1} &middot; ${new Date(c.created_at).toLocaleDateString()}</small>
                     </div>
-                    <div class="price-tag">$${parseFloat(c.current_price).toFixed(2)}</div>
+                    <div class="price-tag">${parseFloat(c.current_price).toFixed(2)} DT</div>
                     <button class="btn-del" data-id="${c.id}">Delete</button>
                 </div>
             `;

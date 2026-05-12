@@ -19,12 +19,28 @@ $stmt = $db->prepare("
 $stmt->execute([$user['id']]);
 $calculations = $stmt->fetchAll();
 
-// Recalculate with current prices
+$settings = getSettings();
+$machinePrice = (float)($settings['machine_price'] ?? 2150);
+$lifespanYears = (float)($settings['machine_lifespan_years'] ?? 4);
+$hoursPerYear = (float)($settings['hours_per_year'] ?? 2000);
+$powerKW = (float)($settings['power_kw'] ?? 0.6);
+$electricityPrice = (float)($settings['electricity_price_per_kwh'] ?? 0.472);
+$overheadPct = (float)($settings['overhead_pct'] ?? 20);
+$marginPct = (float)($settings['margin_pct'] ?? 50);
+
 foreach ($calculations as &$calc) {
     $inputs = json_decode($calc['input_values'], true);
     $weight = $inputs['weight_g'] ?? 0;
     $time = $inputs['time_hrs'] ?? 0;
-    $calc['current_price'] = round(($weight / 1000) * $calc['price_per_kg'] + $time * 2, 2);
+    $quantity = max(1, (int)($inputs['quantity'] ?? 1));
+    $matCost = ($weight / 1000) * $calc['price_per_kg'];
+    $machineHourlyRate = $machinePrice / ($lifespanYears * $hoursPerYear);
+    $machCost = $machineHourlyRate * $time;
+    $elecCost = $powerKW * $time * $electricityPrice;
+    $base = $matCost + $machCost + $elecCost;
+    $withOverhead = $base * (1 + $overheadPct / 100);
+    $costPerPiece = $withOverhead / $quantity;
+    $calc['current_price'] = round($costPerPiece * (1 + $marginPct / 100), 3);
 }
 unset($calc);
 

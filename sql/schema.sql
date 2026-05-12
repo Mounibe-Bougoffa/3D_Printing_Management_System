@@ -36,9 +36,26 @@ CREATE TABLE IF NOT EXISTS calculations (
 -- Seed admin (password: admin123)
 INSERT IGNORE INTO users (email, password_hash, full_name, role)
 VALUES ('admin@print3d.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 'admin');
+-- NOTE: If login fails, run fix-admin.php to generate the correct password hash
+
+CREATE TABLE IF NOT EXISTS settings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    setting_key VARCHAR(100) UNIQUE NOT NULL,
+    setting_value VARCHAR(255) NOT NULL DEFAULT '',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT IGNORE INTO settings (setting_key, setting_value) VALUES
+('machine_price', '2150'),
+('machine_lifespan_years', '4'),
+('hours_per_year', '2000'),
+('power_kw', '0.6'),
+('electricity_price_per_kwh', '0.472'),
+('overhead_pct', '20'),
+('margin_pct', '50');
 
 -- Seed filaments
 INSERT IGNORE INTO filaments (id, type, color, stock_kg, price_per_kg) VALUES
-(1, 'PLA', 'White', 10.00, 25.00),
-(2, 'PLA', 'Black', 8.50, 25.00),
-(3, 'PETG', 'Transparent', 5.00, 35.00);
+(1, 'PLA', '#ffffff', 10.00, 25.00),
+(2, 'PLA', '#222222', 8.50, 25.00),
+(3, 'PETG', '#e0e0e0', 5.00, 35.00);

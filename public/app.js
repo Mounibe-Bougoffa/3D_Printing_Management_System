@@ -23,6 +23,11 @@ async function apiCall(endpoint, options = {}) {
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
     const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        throw new Error('Server returned an error: ' + text.substring(0, 200));
+    }
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Something went wrong');
     return data;

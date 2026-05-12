@@ -9,12 +9,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+set_exception_handler(function ($e) {
+    http_response_code(500);
+    echo json_encode(['error' => $e->getMessage()]);
+    exit;
+});
+
 require_once __DIR__ . '/../config/database.php';
 
 function jsonResponse($data, $status = 200) {
     http_response_code($status);
     echo json_encode($data);
     exit;
+}
+
+function getSettings() {
+    try {
+        $db = getDB();
+        $stmt = $db->query("SELECT setting_key, setting_value FROM settings");
+        $rows = $stmt->fetchAll();
+        $settings = [];
+        foreach ($rows as $row) {
+            $settings[$row['setting_key']] = (float)$row['setting_value'];
+        }
+        return $settings;
+    } catch (PDOException $e) {
+        return [];
+    }
 }
 
 function getAuthUser() {

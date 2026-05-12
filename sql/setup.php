@@ -52,15 +52,32 @@ try {
         )
     ");
 
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS settings (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            setting_key VARCHAR(100) UNIQUE NOT NULL,
+            setting_value VARCHAR(255) NOT NULL DEFAULT '',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ");
+
+    $stmt = $pdo->prepare("INSERT IGNORE INTO settings (setting_key, setting_value) VALUES (?, ?)");
+    $stmt->execute(['machine_cost_per_hour', '5.00']);
+    $stmt->execute(['labor_cost_per_hour', '10.00']);
+    $stmt->execute(['default_margin', '20']);
+    $stmt->execute(['cost_per_minute', '0.25']);
+    $stmt->execute(['machine_cost_per_minute', '0.08']);
+
     // Seed admin (password: admin123)
+    $hash = password_hash('admin123', PASSWORD_DEFAULT);
     $stmt = $pdo->prepare("INSERT IGNORE INTO users (email, password_hash, full_name, role) VALUES (?, ?, ?, 'admin')");
-    $stmt->execute(['admin@print3d.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin']);
+    $stmt->execute(['admin@print3d.com', $hash, 'Admin']);
 
     // Seed filaments
     $stmt = $pdo->prepare("INSERT IGNORE INTO filaments (id, type, color, stock_kg, price_per_kg) VALUES (?, ?, ?, ?, ?)");
-    $stmt->execute([1, 'PLA', 'White', 10.00, 25.00]);
-    $stmt->execute([2, 'PLA', 'Black', 8.50, 25.00]);
-    $stmt->execute([3, 'PETG', 'Transparent', 5.00, 35.00]);
+    $stmt->execute([1, 'PLA', '#ffffff', 10.00, 25.00]);
+    $stmt->execute([2, 'PLA', '#222222', 8.50, 25.00]);
+    $stmt->execute([3, 'PETG', '#e0e0e0', 5.00, 35.00]);
 
     echo "Database setup complete!\n";
     echo "Admin: admin@print3d.com / admin123\n";
